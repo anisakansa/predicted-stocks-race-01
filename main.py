@@ -1,4 +1,6 @@
-"""Sandbox entrypoint for predicted-stocks-race-01 (program/v1, Python 3.13, stdlib only).
+"""Northstar Steady Stocks — SPY/QQQ/MSFT staged momentum, tagged fills.
+
+Sandbox entrypoint for predicted-stocks-race-01 (program/v1, Python 3.13, stdlib only).
 
 Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
 Live trading runs on your own infrastructure using starter/python/main.py or starter/node/bot.mjs;
@@ -18,6 +20,9 @@ def main() -> int:
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
     src = bot_dir / "PREDICTED.json"
+    if not src.is_file() or src.stat().st_size == 0:
+        print(f"PREDICTED.json missing or empty in {bot_dir}", file=sys.stderr)
+        return 1
     dst = output_dir / "PREDICTED.json"
     try:
         shutil.copyfile(src, dst)
