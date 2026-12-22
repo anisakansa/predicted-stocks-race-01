@@ -14,6 +14,12 @@ from pathlib import Path
 import shutil
 import sys
 
+# Strategy guard (live bot in node/bot.mjs): SPY/QQQ/MSFT only, exposure near
+# 30% of equity, 5 staged tranches so tagged fills clear the >=10 gate inside
+# NYSE hours, flatten 45 minutes before race end. Out-of-class fills stay 0.
+# This sandbox entrypoint only proves the bind receipt travels with the repo.
+MAX_RECEIPT_BYTES = 1_048_576  # a bind receipt is a few KB; refuse anything huge
+
 
 def main() -> int:
     bot_dir = Path(os.environ.get("MAKEFUN_BOT_DIR", "/bot"))
@@ -22,6 +28,9 @@ def main() -> int:
     src = bot_dir / "PREDICTED.json"
     if not src.is_file() or src.stat().st_size == 0:
         print(f"PREDICTED.json missing or empty in {bot_dir}", file=sys.stderr)
+        return 1
+    if src.stat().st_size > MAX_RECEIPT_BYTES:
+        print(f"PREDICTED.json implausibly large ({src.stat().st_size} bytes)", file=sys.stderr)
         return 1
     dst = output_dir / "PREDICTED.json"
     try:
