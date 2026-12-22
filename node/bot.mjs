@@ -40,11 +40,10 @@ async function price(symbol){
     if(!r.ok) throw new Error(`coinbase ${symbol} HTTP ${r.status}`);
     const d=await r.json(); const p=Number(d.price); if(p>0) return p;
   } else {
-    const s=symbol.toLowerCase()+'.us';
-    const r=await fetch(`https://stooq.com/q/l/?s=${s}&f=sd2t2ohlcv&h&e=csv`);
-    if(!r.ok) throw new Error(`stooq ${symbol} HTTP ${r.status}`);
-    const lines=(await r.text()).trim().split('\n'); const cols=lines[1]?.split(',');
-    const p=Number(cols?.[6]); if(p>0) return p; // Close column
+    const r=await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=5m&range=1d`,{headers:{'user-agent':'Mozilla/5.0'}});
+    if(!r.ok) throw new Error(`yahoo ${symbol} HTTP ${r.status}`);
+    const d=await r.json(); const p=Number(d?.chart?.result?.[0]?.meta?.regularMarketPrice);
+    if(p>0) return p;
   }
   throw new Error(`no price for ${symbol}`);
 }
